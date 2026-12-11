@@ -11,6 +11,7 @@ from . import archive as archive_mod
 from . import codepage_patch as codepage_mod
 from . import delta as delta_mod
 from . import install as install_mod
+from . import package as package_mod
 from . import locale_patch as locale_mod
 from . import port as port_mod
 from . import sir as sir_mod
@@ -154,6 +155,18 @@ def cmd_apply(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_package(args: argparse.Namespace) -> int:
+    _print(
+        package_mod.build_package(
+            Path(args.patch),
+            Path(args.output),
+            Path(args.plan) if args.plan else None,
+            args.game_version,
+        )
+    )
+    return 0
+
+
 def cmd_install(args: argparse.Namespace) -> int:
     _print(
         install_mod.install(
@@ -257,6 +270,13 @@ def build_parser() -> argparse.ArgumentParser:
     apply_cmd.add_argument("--patch", required=True)
     apply_cmd.add_argument("--output", default=None)
     apply_cmd.set_defaults(func=cmd_apply)
+
+    package_cmd = sub.add_parser("package", help="组装可拷贝的补丁包 zip")
+    package_cmd.add_argument("--patch", required=True)
+    package_cmd.add_argument("--output", required=True)
+    package_cmd.add_argument("--plan", default=None)
+    package_cmd.add_argument("--game-version", default="1.1.0.0")
+    package_cmd.set_defaults(func=cmd_package)
     return parser
 
 
