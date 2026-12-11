@@ -83,12 +83,13 @@ def cmd_patch_text(args: argparse.Namespace) -> int:
     applied = []
     for edit in edits:
         message = edit["message"]
+        kind = edit.get("kind", "talk")
         encoding = edit.get("encoding", "cp932")
         try:
             encoded = edit["text"].encode(encoding)
         except UnicodeEncodeError as exc:
             raise SystemExit(f"文本无法用 {encoding} 编码：{exc}")
-        old = sir_mod.find_talk(data, message).text
+        old = sir_mod.find_text(data, kind, message)
         if len(encoded) > len(old):
             raise SystemExit(f"{message} 新文本 {len(encoded)} 字节，超过原文本 {len(old)} 字节")
         pad_hex = edit.get("pad_hex")
@@ -98,9 +99,10 @@ def cmd_patch_text(args: argparse.Namespace) -> int:
         while len(encoded) < len(old):
             encoded += pad
         encoded = encoded[: len(old)]
-        data = sir_mod.replace_talk_text(data, message, encoded)
+        data = sir_mod.replace_text(data, kind, message, encoded)
         applied.append(
             {
+                "kind": kind,
                 "message": message,
                 "encoding": encoding,
                 "old_text_hex": old.hex(),
