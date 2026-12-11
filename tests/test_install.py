@@ -41,6 +41,18 @@ class InstallTests(unittest.TestCase):
         again = install(self.source, self.target, self.backups, self.state, process_check=False)
         self.assertEqual(again["status"], "already-installed")
 
+    def test_reinstall_keeps_original_backup(self):
+        install(self.source, self.target, self.backups, self.state, process_check=False)
+        second = self.root / "patched2.bin"
+        second.write_bytes(b"\xAA" * 4096)
+        report = install(second, self.target, self.backups, self.state, process_check=False)
+        backup = Path(report["backup"])
+        self.assertEqual(backup.read_bytes(), ORIGINAL)
+        self.assertEqual(self.target.read_bytes(), second.read_bytes())
+        restored = restore(self.state)
+        self.assertEqual(restored["status"], "restored")
+        self.assertEqual(self.target.read_bytes(), ORIGINAL)
+
     def test_restore_refuses_when_target_changed(self):
         install(self.source, self.target, self.backups, self.state, process_check=False)
         self.target.write_bytes(b"unknown update")

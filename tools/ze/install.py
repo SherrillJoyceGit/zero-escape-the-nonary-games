@@ -89,12 +89,16 @@ def install(
     source_hash = sha256_file(source)
     target_hash = sha256_file(target)
 
+    state: dict | None = None
     if state_path.exists():
         state = json.loads(state_path.read_text(encoding="utf-8"))
-        if state.get("status") == "installed" and state.get("installed_sha256") == target_hash:
-            return {"status": "already-installed", "target": str(target), "sha256": target_hash}
         if state.get("status") == "installing":
             raise InstallError("发现未完成的安装记录；请先执行恢复")
+        if (
+            state.get("status") == "installed"
+            and state.get("installed_sha256") == target_hash == source_hash
+        ):
+            return {"status": "already-installed", "target": str(target), "sha256": target_hash}
 
     if process_check:
         running = running_processes()
@@ -102,22 +106,32 @@ def install(
             raise InstallError("游戏仍在运行：" + ", ".join(running))
 
     backup_dir.mkdir(parents=True, exist_ok=True)
-    backup = backup_dir / f"{target.name}.{target_hash[:12]}.bak"
-    if backup.exists():
-        if sha256_file(backup) != target_hash:
-            raise InstallError(f"已有备份指纹不符：{backup}")
+    backup: Path
+    original_hash: str
+    if state is not None and state.get("backup") and Path(state["backup"]).is_file():
+        # 同一目标反复安装实验补丁时，始终保留最初的原始备份。
+        backup = Path(state["backup"])
+        original_hash = state.get("backup_sha256", "")
+        if sha256_file(backup) != original_hash:
+            raise InstallError(f"已有原始备份指纹不符：{backup}")
     else:
-        shutil.copy2(target, backup)
-        if sha256_file(backup) != target_hash:
-            backup.unlink(missing_ok=True)
-            raise InstallError("备份校验失败")
+        original_hash = target_hash
+        backup = backup_dir / f"{target.name}.{target_hash[:12]}.bak"
+        if backup.exists():
+            if sha256_file(backup) != target_hash:
+                raise InstallError(f"已有备份指纹不符：{backup}")
+        else:
+            shutil.copy2(target, backup)
+            if sha256_file(backup) != target_hash:
+                backup.unlink(missing_ok=True)
+                raise InstallError("备份校验失败")
 
     state = {
         "schema": SCHEMA,
         "target": str(target),
         "backup": str(backup),
-        "backup_sha256": target_hash,
-        "original_sha256": target_hash,
+        "backup_sha256": original_hash,
+        "original_sha256": original_hash,
         "installed_sha256": source_hash,
         "source": str(source),
         "status": "installing",
@@ -129,7 +143,7 @@ def install(
         _copy_into(source, target, source_hash)
     except BaseException as exc:
         try:
-            _copy_into(backup, target, target_hash)
+            _copy_into(backup, target, original_hash)
             state["status"] = "rolled-back"
         except BaseException:
             state["status"] = "rollback-failed"
@@ -144,7 +158,7 @@ def install(
         "status": "installed",
         "target": str(target),
         "backup": str(backup),
-        "original_sha256": target_hash,
+        "original_sha256": original_hash,
         "installed_sha256": source_hash,
     }
 
