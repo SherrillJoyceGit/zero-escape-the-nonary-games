@@ -1,0 +1,104 @@
+{
+  "work": "Zero Escape: The Nonary Games（Xbox PC 1.1.0.0）— 999",
+  "date": "2026-12-11",
+  "game": {
+    "version": "1.1.0.0",
+    "platform": "Xbox PC / GDK",
+    "languages_declared": [
+      "en-US",
+      "ja-JP"
+    ]
+  },
+  "archive": {
+    "name": "ze1_data.bin",
+    "bytes": 2634705088,
+    "sha256": "950329f53ef43801b1aad22863ae409ddbeacd1663da45994beb8b06fd63784e",
+    "entries": 52701,
+    "index_start": 4608,
+    "payload_base": 1901872,
+    "field4": 8591836464,
+    "format": "bin. 容器 + 每条目 XOR 流加密（4 字节密钥）",
+    "signatures": {
+      "SIR1": 5943,
+      "\\x89PNG": 4670,
+      "LOOP": 640,
+      "OggS": 21212,
+      "SIR0": 163,
+      "DDS ": 2207,
+      "GNF ": 2207,
+      "MP4 (ftyp)": 98,
+      "DXBC": 10
+    }
+  },
+  "text": {
+    "talk_records_total": 21126,
+    "japanese_records": 11132,
+    "english_records": 9994,
+    "japanese_encoding": "CP932",
+    "english_encoding": "ASCII",
+    "narration_records_in_patched_sir1": 7496,
+    "note": "日语与英语脚本共用消息 ID，分属不同 SIR1 资源"
+  },
+  "steam_patch": {
+    "name": "999 汉化补丁 v1.0.1 静态版",
+    "source": "用户持有（Steam 版，Enigma Virtual Box 安装器）",
+    "changed_resources": 341,
+    "bytes_original_matches_xbox": 336,
+    "bytes_different_from_xbox": 5,
+    "engine_changes": "Steam 专用 ze1.exe 与 Launcher.exe，不能用于 Xbox"
+  },
+  "port": {
+    "strategy": "按资源 key 映射；等大原位、大小不同追加并更新索引",
+    "written_resources": 336,
+    "in_place": 317,
+    "append": 19,
+    "skipped_uncertain": 5,
+    "skipped_platform_diff": 3,
+    "skipped_no_target": 14,
+    "unchanged": 1668,
+    "output_bytes": 2642627912,
+    "output_sha256": "868095fc94d5fdf328554f78e0686643de86c303a530803ae3d066c6c2473dd9",
+    "verification": "更新资源重读一致；未更新条目逐字节不变（52,365 条）"
+  },
+  "package": {
+    "patch_bytes": 24572116,
+    "patch_sha256": "695ea0fcc9b42ff4768dfc75034f860b63aeaf4182a2584c12f066f5ff42c199",
+    "chunks": 255,
+    "zip_bytes": 14302713,
+    "zip_sha256": "40aec113def5ff75a8652892cc228c93184e99ad95e5739e47b3c4c9704cac7f",
+    "contents": [
+      "apply.ps1",
+      "launch-jp.ps1",
+      "patch.bin",
+      "manifest.json",
+      "README.md"
+    ],
+    "installer_tests": [
+      "合成样本：应用与还原",
+      "真实大小原版副本：应用后指纹等于目标"
+    ]
+  },
+  "game_test": {
+    "language_trigger": "用户区域格式（locale）；ja-JP 时加载日语槽",
+    "result": "开场对白/旁白与主菜单显示中文；未见崩溃",
+    "still_japanese": [
+      "存读档界面提示",
+      "部分菜单标签"
+    ],
+    "unverified": [
+      "存档读写",
+      "选项分支",
+      "长时间稳定性",
+      "另一台机器上的安装"
+    ]
+  },
+  "known_issues": [
+    "日文字体按 CP932 解码；GBK 文本不能直接显示",
+    "Steam 补丁依赖其修改过的 exe 处理文本，Xbox 对应 exe 受保护，无法复用",
+    "存读档等少量 UI 不在补丁改动资源内"
+  ],
+  "notes": [
+    "本文件为脱敏证据，不含游戏剧情文本、第三方译文或私人路径",
+    "补丁与提取数据只保存在本地 local-data/，不进入 Git"
+  ]
+}
