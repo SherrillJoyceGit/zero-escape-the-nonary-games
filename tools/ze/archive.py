@@ -206,8 +206,8 @@ class Archive:
     def rewrite(self, dest: Path, updates: dict[int, bytes], progress=None) -> dict:
         """把 ``updates``（条目 id → 新资源字节）写入 ``dest``。
 
-        长度等于原存储大小时原位覆盖；更大时追加到文件末尾并更新索引。
-        更小的资源会被拒绝（当前需求不需要缩短）。
+        长度等于原存储大小时原位覆盖；大小不同（更大或更小）时追加到文件末尾
+        并更新索引，避免猜测填充内容。
         """
         dest = Path(dest)
         if dest.exists():
