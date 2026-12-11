@@ -9,6 +9,7 @@ from pathlib import Path
 
 from . import archive as archive_mod
 from . import codepage_patch as codepage_mod
+from . import delta as delta_mod
 from . import install as install_mod
 from . import locale_patch as locale_mod
 from . import port as port_mod
@@ -143,6 +144,16 @@ def cmd_codepage_patch(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_pack(args: argparse.Namespace) -> int:
+    _print(delta_mod.make_patch(Path(args.source), Path(args.target), Path(args.output), args.block))
+    return 0
+
+
+def cmd_apply(args: argparse.Namespace) -> int:
+    _print(delta_mod.apply_patch(Path(args.source), Path(args.patch), Path(args.output) if args.output else None))
+    return 0
+
+
 def cmd_install(args: argparse.Namespace) -> int:
     _print(
         install_mod.install(
@@ -233,6 +244,19 @@ def build_parser() -> argparse.ArgumentParser:
     restore.add_argument("--target", default=None)
     restore.add_argument("--force", action="store_true")
     restore.set_defaults(func=cmd_restore)
+
+    pack = sub.add_parser("pack", help="生成源文件到目标文件的增量补丁")
+    pack.add_argument("--source", required=True)
+    pack.add_argument("--target", required=True)
+    pack.add_argument("--output", required=True)
+    pack.add_argument("--block", type=int, default=65536)
+    pack.set_defaults(func=cmd_pack)
+
+    apply_cmd = sub.add_parser("apply", help="应用增量补丁")
+    apply_cmd.add_argument("--source", required=True)
+    apply_cmd.add_argument("--patch", required=True)
+    apply_cmd.add_argument("--output", default=None)
+    apply_cmd.set_defaults(func=cmd_apply)
     return parser
 
 
