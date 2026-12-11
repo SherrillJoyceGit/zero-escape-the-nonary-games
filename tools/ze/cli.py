@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from . import archive as archive_mod
+from . import codepage_patch as codepage_mod
 from . import install as install_mod
 from . import locale_patch as locale_mod
 from . import port as port_mod
@@ -130,6 +131,18 @@ def cmd_locale_patch(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_codepage_patch(args: argparse.Namespace) -> int:
+    _print(
+        codepage_mod.patch_file(
+            Path(args.source),
+            Path(args.output),
+            args.before.encode("ascii"),
+            args.after.encode("ascii"),
+        )
+    )
+    return 0
+
+
 def cmd_install(args: argparse.Namespace) -> int:
     _print(
         install_mod.install(
@@ -199,6 +212,13 @@ def build_parser() -> argparse.ArgumentParser:
     locale.add_argument("--output", required=True)
     locale.add_argument("--offset", type=int, default=None)
     locale.set_defaults(func=cmd_locale_patch)
+
+    codepage = sub.add_parser("codepage-patch", help="替换 DLL 中的文本编码名")
+    codepage.add_argument("--source", required=True)
+    codepage.add_argument("--output", required=True)
+    codepage.add_argument("--before", default="Japanese_Japan.932")
+    codepage.add_argument("--after", default="Chinese_China.936")
+    codepage.set_defaults(func=cmd_codepage_patch)
 
     install = sub.add_parser("install", help="备份后安装文件并记录状态")
     install.add_argument("--source", required=True)
