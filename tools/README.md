@@ -1,0 +1,23 @@
+# 999 Xbox 档案与补丁工具
+
+Python 3.10，仅标准库。所有命令默认只读；写操作需要显式给出输出路径。
+
+## 命令
+
+```text
+python -m tools.ze.cli inspect <archive>
+python -m tools.ze.cli roundtrip <source> <output>
+python -m tools.ze.cli plan --archive <ze1_data.bin> --patch-dir <p_n> --old-dir <p_o> --output <plan.json>
+python -m tools.ze.cli build --archive <ze1_data.bin> --patch-dir <p_n> --old-dir <p_o> --output <out.bin> [--plan <plan.json>]
+python -m tools.ze.cli patch-text --archive <src.bin> --entry 4541 --message Abad_010_020_03_00 --text "我来看看" --encoding cp932 --pad-hex 8140 --output <out.bin>
+python -m tools.ze.cli locale-patch --source <skp2gp_dll.dll> --output <patched.dll>
+python -m tools.ze.cli install --source <patched> --target <game file> --backup-dir <local-data/backups> --state <state.json>
+python -m tools.ze.cli restore --state <state.json>
+```
+
+## 约定
+
+- 游戏原件与构建产物只放 `local-data/`，不提交。
+- `install` 在写入前校验目标指纹、要求游戏未运行、复制备份；写入失败自动回滚。
+- `restore` 要求当前文件与安装记录一致；不一致时拒绝，除非显式 `--force`。
+- 测试使用合成档案：`python -m unittest discover -s tests -v`。
