@@ -15,6 +15,7 @@ from . import package as package_mod
 from . import locale_patch as locale_mod
 from . import port as port_mod
 from . import sir as sir_mod
+from . import vlr as vlr_mod
 from .steam_patch import BlockSet
 
 
@@ -61,6 +62,61 @@ def cmd_build(args: argparse.Namespace) -> int:
             "plan_stats": report["plan"]["stats"],
         }
     )
+    return 0
+
+
+def cmd_vlr_plan(args: argparse.Namespace) -> int:
+    entity = archive_mod.Archive(Path(args.archive))
+    new = BlockSet(Path(args.patch_dir))
+    old = BlockSet(Path(args.old_dir))
+    plan, _ = vlr_mod.plan_vlr(entity, new, old, allow_lua_drift=args.allow_lua_drift or ())
+    Path(args.output).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.output).write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
+    _print({"plan": str(args.output), "stats": plan["stats"], "kinds": plan["kinds"]})
+    return 0
+
+
+def cmd_vlr_build(args: argparse.Namespace) -> int:
+    report = vlr_mod.build_vlr(
+        Path(args.archive),
+        Path(args.patch_dir),
+        Path(args.old_dir),
+        Path(args.output),
+        plan_path=Path(args.plan) if args.plan else None,
+        allow_lua_drift=args.allow_lua_drift or (),
+        full_verify=not args.fast_verify,
+    )
+    _print(
+        {
+            "output": report["output"],
+            "write": report["write"],
+            "verify": report["verify"],
+            "plan_stats": report["plan"]["stats"],
+        }
+    )
+    return 0
+
+
+def cmd_vlr_report(args: argparse.Namespace) -> int:
+    plan = json.loads(Path(args.plan).read_text(encoding="utf-8"))
+    changed_lua = [
+        entry["ordinal"]
+        for entry in plan["entries"]
+        if entry["kind"] == "lua" and entry["action"] != "skip-uncertain"
+    ]
+    coverage = vlr_mod.text_coverage(BlockSet(Path(args.patch_dir)), changed_lua)
+    report = {
+        "plan": str(args.plan),
+        "stats": plan["stats"],
+        "kinds": plan["kinds"],
+        "coverage": coverage,
+        "skipped": [
+            entry for entry in plan["entries"] if entry["action"] == "skip-uncertain"
+        ],
+    }
+    Path(args.output).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    _print({"report": str(args.output), "coverage": coverage})
     return 0
 
 
@@ -162,6 +218,7 @@ def cmd_package(args: argparse.Namespace) -> int:
             Path(args.output),
             Path(args.plan) if args.plan else None,
             args.game_version,
+            profile=args.profile,
         )
     )
     return 0
@@ -220,6 +277,30 @@ def build_parser() -> argparse.ArgumentParser:
     build.add_argument("--fast-verify", action="store_true", help="只校验更新资源，不逐条比对未更新资源")
     build.set_defaults(func=cmd_build)
 
+    vlr_plan = sub.add_parser("vlr-plan", help="生成 VLR 汉化包到 Xbox 日语归档的移植计划")
+    vlr_plan.add_argument("--archive", required=True)
+    vlr_plan.add_argument("--patch-dir", required=True, help="汉化包新资源块目录，如 p_n")
+    vlr_plan.add_argument("--old-dir", required=True, help="汉化包旧资源块目录，如 p_o")
+    vlr_plan.add_argument("--output", required=True)
+    vlr_plan.add_argument("--allow-lua-drift", type=int, nargs="*", default=[], help="显式允许移植的 Lua 序号")
+    vlr_plan.set_defaults(func=cmd_vlr_plan)
+
+    vlr_build = sub.add_parser("vlr-build", help="生成 VLR 中文归档副本并校验")
+    vlr_build.add_argument("--archive", required=True)
+    vlr_build.add_argument("--patch-dir", required=True)
+    vlr_build.add_argument("--old-dir", required=True)
+    vlr_build.add_argument("--output", required=True)
+    vlr_build.add_argument("--plan", default=None)
+    vlr_build.add_argument("--allow-lua-drift", type=int, nargs="*", default=[])
+    vlr_build.add_argument("--fast-verify", action="store_true", help="只校验更新资源，不逐条比对未更新资源")
+    vlr_build.set_defaults(func=cmd_vlr_build)
+
+    vlr_report = sub.add_parser("vlr-report", help="输出 VLR 计划摘要与字体/文本覆盖")
+    vlr_report.add_argument("--plan", required=True)
+    vlr_report.add_argument("--patch-dir", required=True)
+    vlr_report.add_argument("--output", required=True)
+    vlr_report.set_defaults(func=cmd_vlr_report)
+
     patch_text = sub.add_parser("patch-text", help="等长替换 SIR1 Talk 文本")
     patch_text.add_argument("--archive", required=True)
     patch_text.add_argument("--entry", type=int, default=None)
@@ -276,6 +357,7 @@ def build_parser() -> argparse.ArgumentParser:
     package_cmd.add_argument("--output", required=True)
     package_cmd.add_argument("--plan", default=None)
     package_cmd.add_argument("--game-version", default="1.1.0.0")
+    package_cmd.add_argument("--profile", choices=["999", "vlr"], default="999")
     package_cmd.set_defaults(func=cmd_package)
     return parser
 

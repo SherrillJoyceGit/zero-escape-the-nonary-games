@@ -1,0 +1,126 @@
+{
+  "work": "Zero Escape: The Nonary Games（Xbox PC 1.1.0.0）— Virtue's Last Reward",
+  "date": "2026-12-12",
+  "game": {
+    "version": "1.1.0.0",
+    "platform": "Xbox PC / GDK",
+    "languages_declared": ["en-US", "ja-JP"],
+    "package_identity": "44133SpikeChunsoftCo.Ltd.ZeroEscapeTheNonaryGames"
+  },
+  "archive": {
+    "name": "ze2_data_jp.bin",
+    "bytes": 2299046928,
+    "sha256": "0919dfc0281d21f4be4ec417b6e21d3e2139a8c98ee09712299c658aed9711ac",
+    "entries": 2434,
+    "index_start": 720,
+    "payload_base": 88368,
+    "table_relative": 9760,
+    "format": "bin. 容器 + 每条目 XOR 流加密",
+    "english_archive": {
+      "name": "ze2_data_en_us.bin",
+      "bytes": 2306963808,
+      "entries": 2434,
+      "note": "同结构、同 key 集；指纹与完整清单保留在本地"
+    }
+  },
+  "steam_patch": {
+    "name": "VLR 汉化补丁 v1.0.0",
+    "installer": "Enigma Virtual Box",
+    "bytes": 274437120,
+    "sha256": "2a1f97ee60e13c7a3b367f08f62294ac356082e27540c9c2afab8953b9369c32",
+    "blocks": {
+      "p_o": {"files": 1026, "bytes": 133047232},
+      "p_n": {"files": 1026, "bytes": 134435577},
+      "pl_o": {"files": 7, "bytes": 896512, "note": "Steam 专用 .NET 启动器，未用于 Xbox"},
+      "pl_n": {"files": 7, "bytes": 896512, "note": "Steam 专用 .NET 启动器，未用于 Xbox"}
+    },
+    "archive": {
+      "entries": 2431,
+      "index_start": 720,
+      "payload_base": 88256,
+      "table_relative": 9744
+    }
+  },
+  "mapping": {
+    "changed_resources": 183,
+    "by_kind": {
+      "lua": 160,
+      "font": 10,
+      "zip": 7,
+      "dds": 6
+    },
+    "lua_normalized_equal": 159,
+    "lua_skipped": 1,
+    "lua_skipped_note": "archive_ja_steam.lua：Steam 与 Xbox 可执行内容差异较大，保留原文",
+    "font_9_byte_build_id": 10,
+    "zip_entries_replaced": 64,
+    "zip_entries_kept": 428,
+    "dds_equal": 6
+  },
+  "text": {
+    "encoding": "UTF-8",
+    "lua_resources_ported": 159,
+    "lua_strings": 82807,
+    "non_ascii_chars": 2989,
+    "cjk_chars": 2891,
+    "font_cmap_cjk_coverage": 2789,
+    "missing_cjk": 102,
+    "missing_note": "集中在补丁未翻译的日文行，多为日文专用汉字"
+  },
+  "port": {
+    "target": "ze2_data_jp.bin",
+    "written_resources": 182,
+    "in_place": 12,
+    "append": 170,
+    "appended_bytes": 12617442,
+    "skipped_uncertain": 1,
+    "skipped_platform_diff": 161,
+    "skipped_no_target": 0,
+    "output_bytes": 2311665650,
+    "output_sha256": "d75e8ad40391d9dc0900da9f9be7cb64baa88d4251e004d45260b198d0b50c46",
+    "verification": "182 个更新资源重读一致；2,252 个未更新条目逐字节不变"
+  },
+  "delta": {
+    "bytes": 17338278,
+    "chunks": 73,
+    "sha256": "18bc16f8bfb8100bc7c6a7199cd13c6d813470e5d7446ee843d65edad4c7f404",
+    "source_sha256": "0919dfc0281d21f4be4ec417b6e21d3e2139a8c98ee09712299c658aed9711ac",
+    "target_sha256": "d75e8ad40391d9dc0900da9f9be7cb64baa88d4251e004d45260b198d0b50c46"
+  },
+  "package": {
+    "bytes": 14619387,
+    "sha256": "21d4f1aca09e9505c80d65cccabbce1f8e2fe6c1c9c17759ed4ec1bd439d731a",
+    "contents": ["apply.ps1", "launch-ja.ps1", "README.md", "patch.bin", "manifest.json"],
+    "installer_tests": [
+      "原版全量副本：apply.ps1 应用后 SHA-256 等于目标 d75e8ad4…0b50c46",
+      "原版全量副本：apply.ps1 -Restore 后 SHA-256 等于原版 0919dfc0…9711ac",
+      "正式游戏目录：安装后等于目标、还原后等于原版；正式数据已还原为原版"
+    ]
+  },
+  "game_test": {
+    "status": "partial-launcher-only",
+    "language_trigger": "用户区域格式（locale）；ja-JP 时加载日语归档",
+    "observed": [
+      "启动器在 ja-JP 下正常打开，显示日文标题与画面设置菜单",
+      "正式数据安装后指纹等于目标，还原后等于原版"
+    ],
+    "unverified": [
+      "VLR 游戏内中文对白与 UI 显示",
+      "字体缺字/排版",
+      "存读档",
+      "选项分支",
+      "长时间稳定性"
+    ],
+    "note": "自动化操作受桌面会话限制，未完成游戏内画面验证；测试后已还原正式数据"
+  },
+  "known_issues": [
+    "archive_ja_steam.lua 因 Steam 与 Xbox 构建差异保留日文",
+    "102 个日文专用汉字不在新字体 cmap 内，可能显示为缺字",
+    "其余少量 UI 可能仍为日文",
+    "存档读写、选项分支、长时间稳定性未验证"
+  ],
+  "notes": [
+    "本文件为脱敏证据，不含游戏剧情文本、第三方译文或私人路径",
+    "补丁、构建副本与解包产物只保存在本地 local-data/，不进入 Git"
+  ]
+}
