@@ -64,14 +64,14 @@
     "patch_bytes": 24572116,
     "patch_sha256": "695ea0fcc9b42ff4768dfc75034f860b63aeaf4182a2584c12f066f5ff42c199",
     "chunks": 255,
-    "zip_bytes": 14302713,
-    "zip_sha256": "40aec113def5ff75a8652892cc228c93184e99ad95e5739e47b3c4c9704cac7f",
+    "zip_bytes": 14302510,
+    "zip_sha256": "454b76fe64728b48241dadaaa4538f525b0e2fb8efee8f3d4257d5c10676bcca",
     "contents": [
       "apply.ps1",
       "launch-jp.ps1",
+      "PACKAGE_README.md",
       "patch.bin",
-      "manifest.json",
-      "README.md"
+      "manifest.json"
     ],
     "installer_tests": [
       "合成样本：应用与还原",

@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "tag": "v0.2.0",
+  "version": "0.2.0",
+  "date": "2026-12-12",
+  "game": {
+    "title": "Zero Escape: The Nonary Games",
+    "platform": "Xbox PC (GDK / Xbox App)",
+    "version": "1.1.0.0"
+  },
+  "artifacts": [
+    {
+      "work": "VLR",
+      "file": "ZeNonaryVLR-CN.zip",
+      "bytes": 14620244,
+      "sha256": "025248ccf57185a74c001309bcd2e0f48eaa63a9380bf40d3725153b46f1e351",
+      "contents": [
+        "apply.ps1",
+        "launch-ja.ps1",
+        "README.md",
+        "patch.bin",
+        "manifest.json"
+      ],
+      "source": {
+        "file": "ze2_data_jp.bin",
+        "bytes": 2299046928,
+        "sha256": "0919dfc0281d21f4be4ec417b6e21d3e2139a8c98ee09712299c658aed9711ac"
+      },
+      "target": {
+        "bytes": 2311665650,
+        "sha256": "d75e8ad40391d9dc0900da9f9be7cb64baa88d4251e004d45260b198d0b50c46"
+      },
+      "patch": {
+        "bytes": 17338278,
+        "chunks": 73,
+        "sha256": "18bc16f8bfb8100bc7c6a7199cd13c6d813470e5d7446ee843d65edad4c7f404"
+      },
+      "resources": {
+        "changed": 182,
+        "in_place": 12,
+        "append": 170,
+        "appended_bytes": 12617442,
+        "lua": 160,
+        "font": 10,
+        "zip": 7,
+        "dds": 6,
+        "skip_uncertain": 1
+      }
+    },
+    {
+      "work": "999",
+      "file": "ZeNonary999-CN.zip",
+      "bytes": 14302510,
+      "sha256": "454b76fe64728b48241dadaaa4538f525b0e2fb8efee8f3d4257d5c10676bcca",
+      "contents": [
+        "apply.ps1",
+        "launch-jp.ps1",
+        "PACKAGE_README.md",
+        "patch.bin",
+        "manifest.json"
+      ],
+      "source": {
+        "file": "ze1_data.bin",
+        "bytes": 2634705088,
+        "sha256": "950329f53ef43801b1aad22863ae409ddbeacd1663da45994beb8b06fd63784e"
+      },
+      "target": {
+        "bytes": 2642627912,
+        "sha256": "868095fc94d5fdf328554f78e0686643de86c303a530803ae3d066c6c2473dd9"
+      },
+      "patch": {
+        "bytes": 24572116,
+        "chunks": 255,
+        "sha256": "695ea0fcc9b42ff4768dfc75034f860b63aeaf4182a2584c12f066f5ff42c199"
+      },
+      "resources": {
+        "changed": 336,
+        "in_place": 317,
+        "append": 19,
+        "skip_uncertain": 5,
+        "skip_platform_diff": 3,
+        "skip_no_target": 14
+      }
+    }
+  ],
+  "verification": {
+    "unit_tests": 44,
+    "vlr_roundtrip_sha256": "0919dfc0281d21f4be4ec417b6e21d3e2139a8c98ee09712299c658aed9711ac",
+    "vlr_untouched_entries": 2252,
+    "vlr_install_restore": "原版全量副本与正式游戏目录均通过指纹校验",
+    "vlr_game_test": "用户实测游戏内中文正常显示",
+    "vlr_unverified": [
+      "存读档",
+      "选项分支",
+      "长时间稳定性",
+      "102 个日文专用汉字的实际缺字表现"
+    ]
+  },
+  "known_issues": [
+    "archive_ja_steam.lua 因构建差异保留日文",
+    "102 个日文专用汉字不在新字体 cmap 内，可能缺字",
+    "其余少量 UI 可能仍为日文",
+    "存读档、选项分支、长时间稳定性未验证",
+    "游戏更新导致归档指纹变化时安装脚本拒绝执行"
+  ],
+  "distribution": "按项目所有者指示随 v0.2.0 Release 上传本地生成的补丁包。第三方汉化材料的来源与许可未独立核实；使用者应自行确认权利，仅限个人使用。"
+}
