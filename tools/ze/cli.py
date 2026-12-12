@@ -16,6 +16,7 @@ from . import package as package_mod
 from . import locale_patch as locale_mod
 from . import port as port_mod
 from . import sir as sir_mod
+from . import text_table as text_table_mod
 from . import vlr as vlr_mod
 from .steam_patch import BlockSet
 
@@ -61,6 +62,7 @@ def cmd_plan(args: argparse.Namespace) -> int:
 
 def cmd_build(args: argparse.Namespace) -> int:
     name_map = names_mod.load_mapping(Path(args.name_map)) if args.name_map else None
+    text_map = text_table_mod.load_text_map(Path(args.text_map)) if args.text_map else None
     report = port_mod.build(
         Path(args.archive),
         Path(args.patch_dir),
@@ -71,6 +73,7 @@ def cmd_build(args: argparse.Namespace) -> int:
         force_keys=_parse_keys(args.include_key),
         include_uncertain=args.include_uncertain,
         name_map=name_map,
+        text_map=text_map,
     )
     _print(
         {
@@ -295,6 +298,7 @@ def build_parser() -> argparse.ArgumentParser:
     build.add_argument("--include-key", action="append", default=[], help="强制包含的资源 key（十六进制，可重复）")
     build.add_argument("--include-uncertain", action="store_true", help="包含全部平台差异资源")
     build.add_argument("--name-map", default=None, help="物品名等长替换映射 JSON")
+    build.add_argument("--text-map", default=None, help="按条目 id 的等长文本替换映射 JSON")
     build.add_argument("--output", required=True)
     build.add_argument("--plan", default=None)
     build.add_argument("--fast-verify", action="store_true", help="只校验更新资源，不逐条比对未更新资源")

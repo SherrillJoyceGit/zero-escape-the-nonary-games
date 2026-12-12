@@ -16,6 +16,7 @@ from typing import Iterable
 from .archive import Archive, ArchiveError, Entry, sha256_file, xor_bytes
 from .names import replace_names
 from .steam_patch import BlockSet
+from .text_table import replace_strings
 
 DEFAULT_MAX_RESOURCE = 32 * 1024 * 1024
 SCHEMA = 1
@@ -186,6 +187,7 @@ def build(
     force_keys: Iterable[int] | None = None,
     include_uncertain: bool = False,
     name_map: dict[str, str] | None = None,
+    text_map: dict[int, dict[str, str]] | None = None,
 ) -> dict:
     """生成移植后的归档副本，并重读校验。不修改游戏目录。"""
     xbox = Archive(xbox_path)
@@ -200,6 +202,36 @@ def build(
         include_uncertain=include_uncertain,
     )
     assert resources is not None
+    if text_map:
+        for entry_id, mapping in text_map.items():
+            target_entry = xbox.entry(entry_id)
+            data = resources.get(entry_id)
+            if data is None:
+                data = xbox.read_entry(target_entry)
+            updated = replace_strings(data, mapping)
+            resources[entry_id] = updated
+            plan_entry = next((item for item in plan["entries"] if item["xbox_id"] == entry_id), None)
+            action = "in_place" if len(updated) == target_entry.stored_size else "append"
+            if plan_entry is None:
+                plan["entries"].append(
+                    {
+                        "key": f"{target_entry.key:08x}",
+                        "steam_id": None,
+                        "xbox_id": entry_id,
+                        "signature": updated[:4].decode("ascii", "replace"),
+                        "steam_size": len(updated),
+                        "xbox_size": target_entry.stored_size,
+                        "action": action,
+                        "sha256": hashlib.sha256(updated).hexdigest(),
+                        "steam_changed": True,
+                        "platform_diff": False,
+                    }
+                )
+                plan["stats"]["changed"] = plan["stats"].get("changed", 0) + 1
+                plan["stats"][action] = plan["stats"].get(action, 0) + 1
+            else:
+                plan_entry["sha256"] = hashlib.sha256(updated).hexdigest()
+                plan_entry["steam_size"] = len(updated)
     if name_map:
         target = next((entry for entry in xbox.entries if entry.key == ITEM_TABLE_KEY), None)
         if target is None:
