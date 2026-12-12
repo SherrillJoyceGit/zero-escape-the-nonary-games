@@ -88,8 +88,8 @@
     "target_sha256": "d75e8ad40391d9dc0900da9f9be7cb64baa88d4251e004d45260b198d0b50c46"
   },
   "package": {
-    "bytes": 14619387,
-    "sha256": "21d4f1aca09e9505c80d65cccabbce1f8e2fe6c1c9c17759ed4ec1bd439d731a",
+    "bytes": 14619509,
+    "sha256": "75fd553b9eaa7ad95c7c7e0a5176602fc4da5150280f35827fff4d9100e2a6fe",
     "contents": ["apply.ps1", "launch-ja.ps1", "README.md", "patch.bin", "manifest.json"],
     "installer_tests": [
       "原版全量副本：apply.ps1 应用后 SHA-256 等于目标 d75e8ad4…0b50c46",

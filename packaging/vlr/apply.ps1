@@ -16,17 +16,18 @@ function Get-Sha256([string]$Path) {
 function Find-GameArchive {
     $pkg = Get-AppxPackage -Name $PackageName -ErrorAction SilentlyContinue | Select-Object -First 1
     if (-not $pkg) { throw "未找到已安装的 Zero Escape: The Nonary Games（Xbox App 版）" }
+    # Xbox App 的 "XboxGames" 安装目录通常可写；包 InstallLocation 可能在
+    # C:\Program Files\WindowsApps 下，只适合读取。
+    foreach ($drive in [IO.DriveInfo]::GetDrives()) {
+        if ($drive.DriveType -ne [IO.DriveType]::Fixed) { continue }
+        $candidate = Join-Path $drive.RootDirectory.FullName (Join-Path "XboxGames" (Join-Path "Zero Escape- The Nonary Games" (Join-Path "Content" $ArchiveName)))
+        if (Test-Path -LiteralPath $candidate) { return $candidate }
+    }
     $candidates = @(
         (Join-Path $pkg.InstallLocation $ArchiveName),
         (Join-Path $pkg.InstallLocation (Join-Path "Content" $ArchiveName))
     )
     foreach ($candidate in $candidates) {
-        if (Test-Path -LiteralPath $candidate) { return $candidate }
-    }
-    # Xbox App 的 "XboxGames" 安装目录可能不在包 InstallLocation 下。
-    foreach ($drive in [IO.DriveInfo]::GetDrives()) {
-        if ($drive.DriveType -ne [IO.DriveType]::Fixed) { continue }
-        $candidate = Join-Path $drive.RootDirectory.FullName (Join-Path "XboxGames" (Join-Path "Zero Escape- The Nonary Games" (Join-Path "Content" $ArchiveName)))
         if (Test-Path -LiteralPath $candidate) { return $candidate }
     }
     throw "找不到游戏数据：$($candidates -join ' 或 ')"
