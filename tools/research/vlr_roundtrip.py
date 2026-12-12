@@ -3,7 +3,7 @@
 用法（PowerShell）::
 
     python tools/research/vlr_roundtrip.py `
-      --archive "E:\\XboxGames\\Zero Escape- The Nonary Games\\Content\\ze2_data_jp.bin" `
+      --archive "<游戏安装目录>\\Content\\ze2_data_jp.bin" `
       --output-dir local-data/research-vlr-xbox-1.1.0.0/roundtrip
 
 输出约 2.3 GB，只能放在本地 ``local-data/``，不要提交到 Git。

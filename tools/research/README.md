@@ -8,7 +8,7 @@
 把研究目录设为环境变量（PowerShell）：
 
 ```powershell
-$env:ZE_RESEARCH_DIR = "D:\AiWorks\projects\zero-escape-the-nonary-games\local-data\research-999-xbox-1.1.0.0"
+$env:ZE_RESEARCH_DIR = "<仓库根目录>\local-data\research-999-xbox-1.1.0.0"
 ```
 
 该目录需要包含：

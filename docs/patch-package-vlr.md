@@ -17,7 +17,7 @@
 ```powershell
 # 1) 原版 -> 中文副本 的增量补丁
 python -m tools.ze.cli pack `
-  --source "E:\XboxGames\Zero Escape- The Nonary Games\Content\ze2_data_jp.bin" `
+  --source "<游戏安装目录>\Content\ze2_data_jp.bin" `
   --target local-data/build/ze2_data_jp.zh.bin `
   --output local-data/package/patch-vlr.bin
 

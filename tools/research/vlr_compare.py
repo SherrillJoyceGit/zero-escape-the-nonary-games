@@ -3,7 +3,7 @@
 用法（PowerShell）::
 
     python tools/research/vlr_compare.py `
-      --archive "E:\\XboxGames\\Zero Escape- The Nonary Games\\Content\\ze2_data_jp.bin" `
+      --archive "<游戏安装目录>\\Content\\ze2_data_jp.bin" `
       --patch-dir local-data/research-vlr-xbox-1.1.0.0/steam-files/p_n `
       --old-dir  local-data/research-vlr-xbox-1.1.0.0/steam-files/p_o `
       --output-dir local-data/research-vlr-xbox-1.1.0.0
