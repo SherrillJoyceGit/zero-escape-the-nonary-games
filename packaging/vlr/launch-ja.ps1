@@ -20,6 +20,11 @@ Write-Host "当前区域格式：$original"
 $pkg = Get-AppxPackage -Name $PackageName -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $pkg) { throw "未找到已安装的 Zero Escape: The Nonary Games" }
 
+$running = @(Get-Process -Name ($GameProcesses + $LauncherProcesses) -ErrorAction SilentlyContinue)
+if ($running.Count -gt 0) {
+    throw "检测到游戏或启动器已在运行（$($running.Name -join ', ')）。请先完全退出，再运行本脚本，否则语言判定可能仍使用旧的区域格式。"
+}
+
 try {
     Set-Culture -CultureInfo $Japanese
     Write-Host "已临时切换到 ja-JP，启动游戏……"
