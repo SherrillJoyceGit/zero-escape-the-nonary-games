@@ -166,5 +166,58 @@
       "存档读写",
       "长时间稳定性"
     ]
+  },
+  "fix2": {
+    "date": "2026-12-12",
+    "branch": "fix/999-ch1-text-2",
+    "trigger": "安装 fix1 后点击 item 崩溃，skp1gp.exe 0xc0000005 offset 0x54627",
+    "excluded": [
+      {
+        "key": "15acc5b3",
+        "reason": "二进制/偏移表，整资源替换疑似引发崩溃"
+      },
+      {
+        "key": "25235751",
+        "reason": "二进制/偏移表"
+      }
+    ],
+    "included": [
+      {
+        "key": "1cfc4631",
+        "content": "黄字提示表"
+      },
+      {
+        "key": "6ebdb415",
+        "content": "存读档 UI 表"
+      }
+    ],
+    "item_table": {
+      "key": "77d593a0",
+      "names_replaced": 9
+    },
+    "output": {
+      "bytes": 2642668888,
+      "sha256": "3f42ad9f5d8a2c60e7393329a6f32ce049a820a31c849e6803e2b0b6b558f076"
+    },
+    "write": {
+      "resources": 338,
+      "in_place": 317,
+      "append": 21,
+      "forced_platform_diff": 2,
+      "skipped_uncertain": 3
+    },
+    "verify": {
+      "updated": 338,
+      "untouched": 52363,
+      "entries": 52701
+    },
+    "installed_to_local_game": true,
+    "status": "pending_user_test",
+    "unverified": [
+      "item 菜单是否仍崩溃",
+      "4555/4572 帮助文本仍为日文",
+      "存档读写",
+      "其他章节"
+    ]
   }
 }
