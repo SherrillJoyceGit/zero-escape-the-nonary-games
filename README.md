@@ -2,9 +2,9 @@
 
 本项目研究并实现《Zero Escape: The Nonary Games》Xbox PC 版汉化，覆盖 **999** 与 **Virtue’s Last Reward（VLR）**。两部作品分别调研、验证和记录兼容性，实施顺序在调研后确定。
 
-**999 已完成归档调研、整包中文移植与游戏内部分验证：日文模式下对白、旁白与主菜单显示中文，存读档等少量 UI 仍为日文。已生成可复现的增量补丁包与临时区域格式启动脚本。** VLR 已完成汉化包解包、格式调研、资源对齐、中文副本、增量补丁与安装/还原脚本；用户实测 VLR 游戏内中文正常显示，存读档、选项与稳定性待验证；两部作品分别记录、不相互推定。
+**999 已完成归档调研、整包中文移植与游戏内验证：日文模式下对白、旁白、主菜单、帮助/教程、浸水提示、拾取提示与物品名显示中文；v0.2.1 起提供可复现的增量补丁包与临时区域格式启动脚本。** VLR 已完成汉化包解包、格式调研、资源对齐、中文副本、增量补丁与安装/还原脚本；用户实测 VLR 游戏内中文正常显示，存读档、选项与稳定性待验证；两部作品分别记录、不相互推定。
 
-当前版本为 `0.2.0`，唯一来源为根目录 [VERSION](VERSION)；发布说明见 [v0.2.0 发布说明](docs/releases/v0.2.0.md)。版本号用于项目自身管理，不代表游戏构建号或汉化兼容性；流程见 [版本与分支管理](docs/versioning.md)。
+当前版本为 `0.2.1`，唯一来源为根目录 [VERSION](VERSION)；发布说明见 [v0.2.1 发布说明](docs/releases/v0.2.1.md)。版本号用于项目自身管理，不代表游戏构建号或汉化兼容性；流程见 [版本与分支管理](docs/versioning.md)。
 
 ## 工作顺序
 
@@ -17,6 +17,8 @@
 - [协作规则](AGENTS.md)：后续代理和贡献者的工作约束。
 - [版本与分支管理](docs/versioning.md)：版本号、开发分支、提交、标签及热修复流程。
 - [项目计划](PROJECT_PLAN.md)：阶段顺序、交付物和验收要求。
+- [v0.2.1 发布说明](docs/releases/v0.2.1.md)：999 提示/帮助/物品名修复、校验和、安装/还原与已知问题。
+- [v0.2.1 Release](https://github.com/SherrillJoyceGit/zero-escape-the-nonary-games/releases/tag/v0.2.1)：GitHub 发布页与制品包。
 - [v0.2.0 发布说明](docs/releases/v0.2.0.md)：版本内容、校验和、安装/还原与已知问题。
 - [v0.2.0 Release](https://github.com/SherrillJoyceGit/zero-escape-the-nonary-games/releases/tag/v0.2.0)：GitHub 发布页与制品包。
 - [兼容性与材料记录](docs/compatibility.md)：两部作品的材料登记、研究证据及验证结果。
