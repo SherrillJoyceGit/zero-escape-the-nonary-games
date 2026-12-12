@@ -1,9 +1,10 @@
 import json
+import struct
 import tempfile
 import unittest
 from pathlib import Path
 
-from tools.ze.archive import Archive, sha256_file
+from tools.ze.archive import Archive, ArchiveError, sha256_file
 from tools.ze.port import build, plan_and_collect
 from tools.ze.steam_patch import BlockSet
 from tests.synthetic import build_archive, split_blocks
@@ -11,6 +12,11 @@ from tests.synthetic import build_archive, split_blocks
 OLD_100 = b"SIR1" + b"\x00\x00\x00\x00" + b"A" * 60
 NEW_300 = b"B" * 350
 NEW_400 = b"NEWRES"
+
+
+def _sir1(payload: bytes) -> bytes:
+    total = 16 + len(payload)
+    return b"SIR1" + struct.pack("<III", 16, 0, total) + payload
 
 
 class PortTests(unittest.TestCase):
@@ -62,6 +68,59 @@ class PortTests(unittest.TestCase):
         saved = json.loads(plan_path.read_text(encoding="utf-8"))
         self.assertEqual(saved["stats"]["changed"], 2)
         self.assertEqual(saved["xbox"]["sha256"], sha256_file(self.old))
+
+    def test_uncertain_resource_requires_explicit_force(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            key = 0x0C1
+            xbox_data = _sir1(b"XBOX" * 8)
+            steam_old = _sir1(b"STEAMOLD" * 8)
+            steam_new = _sir1(b"STEAMNEW" * 8)
+            xbox = build_archive(root / "xbox.bin", [(10, xbox_data, key)])
+            old = build_archive(root / "old.bin", [(11, steam_old, key)])
+            new = build_archive(root / "new.bin", [(12, steam_new, key)])
+            old_dir = split_blocks(old, root / "p_o")
+            new_dir = split_blocks(new, root / "p_n")
+
+            plan, resources = plan_and_collect(
+                Archive(xbox), BlockSet(new_dir), BlockSet(old_dir), collect=True
+            )
+            self.assertEqual(plan["stats"]["skip-uncertain"], 1)
+            self.assertEqual(plan["stats"]["changed"], 0)
+            self.assertEqual(resources, {})
+
+            plan, resources = plan_and_collect(
+                Archive(xbox),
+                BlockSet(new_dir),
+                BlockSet(old_dir),
+                collect=True,
+                force_keys={key},
+            )
+            self.assertEqual(plan["stats"]["changed"], 1)
+            self.assertEqual(plan["stats"]["forced-platform-diff"], 1)
+            self.assertTrue(plan["entries"][0]["platform_diff"])
+            self.assertEqual(resources[10], steam_new)
+
+            output = root / "out.bin"
+            build(xbox, new_dir, old_dir, output, force_keys={key})
+            self.assertEqual(Archive(output).resource(10), steam_new)
+
+    def test_forced_non_sir1_is_rejected(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            key = 0x0C2
+            xbox = build_archive(root / "xbox.bin", [(10, b"X" * 100, key)])
+            old = build_archive(root / "old.bin", [(11, b"STEAMOLD" * 10, key)])
+            new = build_archive(root / "new.bin", [(12, b"NOTSIR1" * 10, key)])
+            old_dir = split_blocks(old, root / "p_o")
+            new_dir = split_blocks(new, root / "p_n")
+            with self.assertRaises(ArchiveError):
+                plan_and_collect(
+                    Archive(xbox),
+                    BlockSet(new_dir),
+                    BlockSet(old_dir),
+                    force_keys={key},
+                )
 
 
 if __name__ == "__main__":

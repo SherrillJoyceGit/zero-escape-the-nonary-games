@@ -11,6 +11,7 @@ from . import archive as archive_mod
 from . import codepage_patch as codepage_mod
 from . import delta as delta_mod
 from . import install as install_mod
+from . import names as names_mod
 from . import package as package_mod
 from . import locale_patch as locale_mod
 from . import port as port_mod
@@ -34,11 +35,24 @@ def cmd_roundtrip(args: argparse.Namespace) -> int:
     return 0
 
 
+def _parse_keys(values: list[str]) -> set[int]:
+    try:
+        return {int(value, 16) for value in values}
+    except ValueError as exc:
+        raise SystemExit(f"无效的 --include-key：{exc}") from exc
+
+
 def cmd_plan(args: argparse.Namespace) -> int:
     entity = archive_mod.Archive(Path(args.archive))
     new = BlockSet(Path(args.patch_dir))
     old = BlockSet(Path(args.old_dir))
-    plan, _ = port_mod.plan_and_collect(entity, new, old)
+    plan, _ = port_mod.plan_and_collect(
+        entity,
+        new,
+        old,
+        force_keys=_parse_keys(args.include_key),
+        include_uncertain=args.include_uncertain,
+    )
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)
     Path(args.output).write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
     _print({"plan": str(args.output), "stats": plan["stats"], "signatures": plan["signatures"]})
@@ -46,6 +60,7 @@ def cmd_plan(args: argparse.Namespace) -> int:
 
 
 def cmd_build(args: argparse.Namespace) -> int:
+    name_map = names_mod.load_mapping(Path(args.name_map)) if args.name_map else None
     report = port_mod.build(
         Path(args.archive),
         Path(args.patch_dir),
@@ -53,6 +68,9 @@ def cmd_build(args: argparse.Namespace) -> int:
         Path(args.output),
         plan_path=Path(args.plan) if args.plan else None,
         full_verify=not args.fast_verify,
+        force_keys=_parse_keys(args.include_key),
+        include_uncertain=args.include_uncertain,
+        name_map=name_map,
     )
     _print(
         {
@@ -265,6 +283,8 @@ def build_parser() -> argparse.ArgumentParser:
     plan.add_argument("--archive", required=True)
     plan.add_argument("--patch-dir", required=True, help="汉化包新资源块目录，如 p_n")
     plan.add_argument("--old-dir", required=True, help="汉化包旧资源块目录，如 p_o")
+    plan.add_argument("--include-key", action="append", default=[], help="强制包含的资源 key（十六进制，可重复）")
+    plan.add_argument("--include-uncertain", action="store_true", help="包含全部平台差异资源")
     plan.add_argument("--output", required=True)
     plan.set_defaults(func=cmd_plan)
 
@@ -272,6 +292,9 @@ def build_parser() -> argparse.ArgumentParser:
     build.add_argument("--archive", required=True)
     build.add_argument("--patch-dir", required=True)
     build.add_argument("--old-dir", required=True)
+    build.add_argument("--include-key", action="append", default=[], help="强制包含的资源 key（十六进制，可重复）")
+    build.add_argument("--include-uncertain", action="store_true", help="包含全部平台差异资源")
+    build.add_argument("--name-map", default=None, help="物品名等长替换映射 JSON")
     build.add_argument("--output", required=True)
     build.add_argument("--plan", default=None)
     build.add_argument("--fast-verify", action="store_true", help="只校验更新资源，不逐条比对未更新资源")
