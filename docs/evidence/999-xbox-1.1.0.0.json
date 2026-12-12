@@ -100,5 +100,71 @@
   "notes": [
     "本文件为脱敏证据，不含游戏剧情文本、第三方译文或私人路径",
     "补丁与提取数据只保存在本地 local-data/，不进入 Git"
-  ]
+  ],
+  "fix1": {
+    "date": "2026-12-12",
+    "branch": "fix/999-ch1-text",
+    "forced_resources": [
+      {
+        "key": "1cfc4631",
+        "xbox_entry": 4507,
+        "bytes": 28560,
+        "content": "FILE_ESC 提示/描述表"
+      },
+      {
+        "key": "6ebdb415",
+        "xbox_entry": 4524,
+        "bytes": 12416,
+        "content": "存读档 UI 表"
+      },
+      {
+        "key": "15acc5b3",
+        "xbox_entry": 4562,
+        "bytes": 77200,
+        "content": "交互帮助表"
+      },
+      {
+        "key": "25235751",
+        "xbox_entry": 4579,
+        "bytes": 64016,
+        "content": "房间/物品帮助表"
+      }
+    ],
+    "item_table": {
+      "key": "77d593a0",
+      "xbox_entry": 4529,
+      "bytes": 14592,
+      "names_replaced": 9,
+      "method": "NUL 分隔等长替换（空格补齐）"
+    },
+    "skipped": [
+      {
+        "key": "733e9422",
+        "xbox_entry": 4526,
+        "reason": "二进制/字体类资源，非文本"
+      }
+    ],
+    "output": {
+      "bytes": 2642810104,
+      "sha256": "6cd17554f3599ff4a3035c607802f25eecfbf5f4f417d465729ef0126ce63425"
+    },
+    "write": {
+      "resources": 340,
+      "in_place": 317,
+      "append": 23,
+      "forced_platform_diff": 4
+    },
+    "verify": {
+      "updated": 340,
+      "untouched": 52361,
+      "entries": 52701
+    },
+    "installed_to_local_game": true,
+    "unverified": [
+      "第一章实机显示",
+      "其他章节物品名",
+      "存档读写",
+      "长时间稳定性"
+    ]
+  }
 }
